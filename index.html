@@ -3,243 +3,348 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS-OS // KERNEL TERMINAL v9.04</title>
+    <title>NEXUS-OMNI // OMNI-DIRECTIONAL CYBER WARFARE HUD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            background-color: #010409;
+            font-family: 'Share Tech Mono', monospace;
+            background-color: #000308;
             color: #00f3ff;
-            font-family: 'Courier New', Courier, monospace;
             height: 100vh;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            padding: 12px;
+            user-select: none;
         }
+        /* CRT 復古光澤掃描線 */
         body::after {
             content: " ";
             display: block;
             position: fixed;
             top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
-            background-size: 100% 4px;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
             z-index: 999;
+            background-size: 100% 3px, 3px 100%;
             pointer-events: none;
         }
-        .header {
-            border-bottom: 1px solid rgba(0, 243, 255, 0.3);
-            padding-bottom: 6px;
-            margin-bottom: 8px;
-            font-size: 11px;
-            display: flex;
-            justify-content: space-between;
-            letter-spacing: 1.5px;
+        .hud-panel {
+            border: 1px solid rgba(0, 243, 255, 0.35);
+            background: rgba(1, 10, 22, 0.85);
+            box-shadow: inset 0 0 15px rgba(0, 243, 255, 0.08), 0 0 10px rgba(0, 243, 255, 0.1);
+            backdrop-filter: blur(4px);
+            position: relative;
         }
-        .terminal-container {
-            flex: 1;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            font-size: 13px;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            word-break: break-all;
+        .hud-panel::before, .hud-panel::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-color: #00f3ff;
+            border-style: solid;
         }
-        .prompt-line {
-            display: flex;
-            align-items: center;
-            margin-top: 6px;
+        .hud-panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .hud-panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+        
+        ::-webkit-scrollbar { width: 3px; height: 3px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #00f3ff; }
+
+        @keyframes sweep {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
         }
-        .prompt-symbol {
-            color: #00f3ff;
-            margin-right: 8px;
-            font-weight: bold;
-        }
-        input.command-input {
-            background: transparent;
-            border: none;
-            color: #fff;
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 13px;
-            outline: none;
-            flex: 1;
-            caret-color: #00f3ff;
-        }
-        .log-cyan { color: #00f3ff; }
-        .log-green { color: #00ff66; }
-        .log-yellow { color: #f1c40f; }
-        .log-red { color: #ff3333; }
-        .log-dim { color: #005f73; }
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: #010409; }
-        ::-webkit-scrollbar-thumb { background: rgba(0, 243, 255, 0.3); }
+        .radar-sweep { animation: sweep 3s linear infinite; transform-origin: center; }
     </style>
 </head>
-<body>
-    <div class="header">
-        <div>NEXUS_KERNEL v9.04 [TTY #0] - SECURE_TERMINAL_SHELL</div>
-        <div id="sys-time">00:00:00</div>
-    </div>
-    <div class="terminal-container" id="terminal-screen">
-        <div class="log-dim">Nexus-OS Distributed Kernel [Version 9.04.12-release]</div>
-        <div class="log-dim">Copyright (c) 2026 Nexus Syndicate. All rights reserved.</div>
-        <br>
-        <div class="log-cyan">系統核心已載入。輸入 <span class="log-yellow">"help"</span> 檢視可用指令。</div>
-        <div class="log-cyan">支援模組：<span class="log-yellow">nmap</span>, <span class="log-yellow">analyze</span>, <span class="log-yellow">matrix</span>, <span class="log-yellow">sysinfo</span></div>
-        <br>
-    </div>
-    <div class="prompt-line" id="input-container">
-        <span class="prompt-symbol">root@nexus-core:~#</span>
-        <input type="text" id="cmd-input" class="command-input" autofocus autocomplete="off" spellcheck="false">
-    </div>
-    <script>
-        const screen = document.getElementById('terminal-screen');
-        const input = document.getElementById('cmd-input');
+<body class="p-2 gap-2">
 
+    <!-- 頂部全域狀態列 -->
+    <header class="hud-panel px-3 py-1.5 flex justify-between items-center text-xs tracking-wider z-20">
+        <div class="flex items-center space-x-3">
+            <span class="inline-block w-2.5 h-2.5 bg-[#00f3ff] rounded-full animate-ping"></span>
+            <span class="font-bold text-white text-sm">NEXUS_OMNI // MULTI-GRID WARFARE SYSTEM V12.4</span>
+            <span class="text-[#00f3ff]/50">SEC_LEVEL: ALPHA-DEFENSE</span>
+        </div>
+        <div class="flex items-center space-x-6">
+            <div>GLOBAL_THREAT: <span class="text-red-400 font-bold">ELEVATED</span></div>
+            <div>CORE_LOAD: <span id="header-load" class="text-white">48.2%</span></div>
+            <div id="sys-clock" class="text-white font-bold">00:00:00</div>
+        </div>
+    </header>
+
+    <!-- 主戰情室多工網格 (12欄位佈局) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-2 flex-1 min-h-0 z-10">
+
+        <!-- 左側直欄 (Col 3)：封包攔截 + 系統節點雷達 + 硬體監控 -->
+        <div class="lg:col-span-3 flex flex-col gap-2 min-h-0">
+            <!-- 封包攔截器 -->
+            <div class="hud-panel p-2.5 flex-1 flex flex-col min-h-0">
+                <div class="text-[11px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white flex justify-between">
+                    <span>[PACKET_SNIFFER] 網路封包流</span>
+                    <span class="text-red-400 animate-pulse">LIVE</span>
+                </div>
+                <div id="packet-box" class="flex-1 overflow-y-auto text-[10px] space-y-1 text-[#00f3ff]/80">
+                    <p>> [INIT] 監聽介面 eth0 啟用...</p>
+                </div>
+            </div>
+
+            <!-- 雷達與防禦方位 -->
+            <div class="hud-panel p-2.5 h-36 flex items-center justify-between relative overflow-hidden">
+                <div class="relative w-28 h-28 flex items-center justify-center">
+                    <div class="absolute inset-0 border border-[#00f3ff]/40 rounded-full"></div>
+                    <div class="absolute inset-3 border border-[#00f3ff]/20 rounded-full"></div>
+                    <div class="absolute w-28 h-0.5 bg-[#00f3ff]/30"></div>
+                    <div class="absolute h-28 w-0.5 bg-[#00f3ff]/30"></div>
+                    <div class="absolute w-14 h-14 radar-sweep border-t-2 border-[#00f3ff] rounded-full"></div>
+                </div>
+                <div class="text-right text-[10px] space-y-1">
+                    <div class="text-white font-bold">RADAR_GRID_04</div>
+                    <div>目標鎖定: <span class="text-emerald-400">穩定</span></div>
+                    <div>阻斷攻擊: <span class="text-yellow-400">14 筆</span></div>
+                    <div>防禦頻段: <span class="text-[#00f3ff]">5.8 GHz</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中央直欄 (Col 6)：AI 影像特徵分析 + 終端互動命令列 -->
+        <div class="lg:col-span-6 flex flex-col gap-2 min-h-0">
+            <!-- AI 影像智慧掃描區 -->
+            <div class="hud-panel p-2.5 flex-[3] flex flex-col min-h-0">
+                <div class="text-[11px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white flex justify-between">
+                    <span>[AI_VISION_MATRIX] 影像特徵辨識與光學鎖定</span>
+                    <span id="vision-status" class="text-yellow-400">等待目標輸入...</span>
+                </div>
+                <div id="drop-zone" class="flex-1 border border-dashed border-[#00f3ff]/40 rounded relative flex items-center justify-center overflow-hidden bg-black cursor-pointer group hover:border-[#00f3ff]">
+                    <div id="vision-placeholder" class="text-center p-2">
+                        <div class="text-xl mb-1 text-[#00f3ff]">⊕ 拖曳影像或點擊上傳</div>
+                        <div class="text-[9px] text-[#00f3ff]/60">自動執行卷積神經網路邊緣檢測與物件標記</div>
+                    </div>
+                    <input type="file" id="file-input" accept="image/*" class="hidden">
+                    <div id="vision-view" class="absolute inset-0 hidden flex items-center justify-center">
+                        <canvas id="vision-canvas" class="max-h-full max-w-full object-contain filter contrast-125"></canvas>
+                        <!-- 模擬動態標記框 -->
+                        <div id="target-box" class="absolute border border-red-500 bg-red-500/10 hidden">
+                            <span class="absolute -top-4 left-0 bg-red-500 text-black text-[8px] font-bold px-1">TARGET_LOCKED: 99.7%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 mt-2 text-center text-[10px]">
+                    <div class="hud-panel p-1">色彩特徵: <span id="stat-color" class="text-white">--</span></div>
+                    <div class="hud-panel p-1">雜訊係數: <span id="stat-noise" class="text-white">--</span></div>
+                    <div class="hud-panel p-1">威脅評級: <span id="stat-threat" class="text-emerald-400">SECURE</span></div>
+                </div>
+            </div>
+
+            <!-- 即時互動終端機 (Terminal Console) -->
+            <div class="hud-panel p-2.5 flex-[2] flex flex-col min-h-0">
+                <div class="text-[11px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
+                    [KERNEL_CLI] 終端命令核心 (輸入 help 檢視指令)
+                </div>
+                <div id="terminal-screen" class="flex-1 overflow-y-auto text-[11px] space-y-0.5 text-[#00f3ff]/90 font-mono">
+                    <p>> NEXUS-OS 核心終端已就緒。隨時可以發送指令。</p>
+                </div>
+                <div class="flex items-center mt-1 border border-[#00f3ff]/40 bg-black px-2 py-1 rounded">
+                    <span class="text-[#00f3ff] mr-2 text-xs font-bold">root@nexus:~#</span>
+                    <input type="text" id="cmd-input" class="bg-transparent border-none outline-none text-xs text-white w-full font-mono" autofocus autocomplete="off">
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側直欄 (Col 3)：文本解密矩陣 + 系統日誌狂刷 + CPU 負載條 -->
+        <div class="lg:col-span-3 flex flex-col gap-2 min-h-0">
+            <!-- 文字與雜湊解密區 -->
+            <div class="hud-panel p-2.5 flex-[2] flex flex-col min-h-0">
+                <div class="text-[11px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
+                    [DECRYPTOR] 文本與雜湊反向解析
+                </div>
+                <textarea id="text-input" class="w-full h-16 bg-black border border-[#00f3ff]/40 rounded p-1.5 text-[11px] text-white outline-none resize-none mb-1" placeholder="輸入加密字串或代碼..."></textarea>
+                <button id="btn-decrypt" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 rounded text-[11px] font-bold hover:bg-[#00f3ff] hover:text-black transition-all mb-1">
+                    執行矩陣解構
+                </button>
+                <div id="text-output" class="flex-1 bg-black border border-[#00f3ff]/30 rounded p-1.5 text-[10px] overflow-y-auto">
+                    <p class="text-[#00f3ff]/50">> 等待解析輸入...</p>
+                </div>
+            </div>
+
+            <!-- 系統事件日誌狂刷 -->
+            <div class="hud-panel p-2.5 flex-[2] flex flex-col min-h-0">
+                <div class="text-[11px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white flex justify-between">
+                    <span>[SYS_LOGS] 核心事件</span>
+                    <span class="text-emerald-400">ACTIVE</span>
+                </div>
+                <div id="sys-logs" class="flex-1 overflow-y-auto text-[10px] space-y-0.5 text-[#00f3ff]/70">
+                    <p>> [SYS] 記憶體配置正常。</p>
+                </div>
+            </div>
+
+            <!-- 核心硬體指標 -->
+            <div class="hud-panel p-2.5 text-[10px] space-y-1">
+                <div class="flex justify-between"><span>TPU 核心溫度:</span> <span class="text-yellow-400">42.5°C</span></div>
+                <div class="flex justify-between"><span>記憶體配置:</span> <span class="text-white">12.4GB / 32.0GB</span></div>
+                <div class="flex justify-between"><span>加密通道:</span> <span class="text-emerald-400">AES-256 (SECURE)</span></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 底部資訊列 -->
+    <footer class="hud-panel px-3 py-1 flex justify-between items-center text-[10px] text-[#00f3ff]/60 z-20">
+        <div>COORDINATE: 24.8138° N, 120.9675° E // NODE: ASIA-TAIPEI-01</div>
+        <div class="text-white">TYPE 'help' IN TERMINAL FOR COMMAND REFERENCE</div>
+    </footer>
+
+    <!-- 互動核心 Script -->
+    <script>
+        // 即時時鐘
         setInterval(() => {
             const d = new Date();
-            document.getElementById('sys-time').innerText = d.toTimeString().split(' ')[0];
-        }, 1000);
+            document.getElementById('sys-clock').innerText = d.toTimeString().split(' ')[0] + "." + String(d.getMilliseconds()).padStart(3,'0').slice(0,2);
+        }, 50);
 
-        document.addEventListener('click', () => input.focus());
+        // 封包攔截串流狂刷
+        const packetBox = document.getElementById('packet-box');
+        const hexChunks = ["0x4F9A", "SYN_ACK", "TUNNEL_OK", "GEO_TRACE", "AUTH_PASS", "DATA_STREAM_09", "SEC_HANDSHAKE"];
+        setInterval(() => {
+            if(packetBox.children.length > 25) packetBox.removeChild(packetBox.firstChild);
+            const p = document.createElement('p');
+            p.innerText = `> [${Math.random().toString(36).substring(2,7).toUpperCase()}] 攔截訊號: ${hexChunks[Math.floor(Math.random()*hexChunks.length)]}`;
+            packetBox.appendChild(p);
+            packetBox.scrollTop = packetBox.scrollHeight;
+        }, 400);
 
-        function printOutput(html, className = 'log-cyan') {
-            const div = document.createElement('div');
-            div.className = className;
-            div.innerHTML = html;
-            screen.appendChild(div);
-            screen.scrollTop = screen.scrollHeight;
+        // 系統日誌狂刷
+        const sysLogs = document.getElementById('sys-logs');
+        const logMsgs = ["節點同步完畢。", "防火牆攔截外部異常連接。", "記憶體回收機制啟動。", "神經網路權重更新完成。", "安全認證通道重新整理。"];
+        setInterval(() => {
+            if(sysLogs.children.length > 20) sysLogs.removeChild(sysLogs.firstChild);
+            const p = document.createElement('p');
+            p.innerText = `> [${new Date().toTimeString().split(' ')[0]}] ${logMsgs[Math.floor(Math.random()*logMsgs.length)]}`;
+            sysLogs.appendChild(p);
+            sysLogs.scrollTop = sysLogs.scrollHeight;
+        }, 1500);
+
+        // 影像處理
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const placeholder = document.getElementById('vision-placeholder');
+        const visionView = document.getElementById('vision-view');
+        const visionCanvas = document.getElementById('vision-canvas');
+        const vCtx = visionCanvas.getContext('2d');
+        const targetBox = document.getElementById('target-box');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => e.preventDefault());
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if(e.dataTransfer.files?.[0]) processImage(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if(e.target.files?.[0]) processImage(e.target.files[0]);
+        });
+
+        function processImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    visionCanvas.width = img.width;
+                    visionCanvas.height = img.height;
+                    vCtx.drawImage(img, 0, 0);
+
+                    let imgData = vCtx.getImageData(0,0,img.width,img.height);
+                    let data = imgData.data;
+                    for(let i=0; i<data.length; i+=4) {
+                        let avg = (data[i]+data[i+1]+data[i+2])/3;
+                        data[i] = avg * 0.1;
+                        data[i+1] = avg * 0.85;
+                        data[i+2] = avg;
+                    }
+                    vCtx.putImageData(imgData, 0, 0);
+
+                    placeholder.classList.add('hidden');
+                    visionView.classList.remove('hidden');
+                    
+                    // 隨機動態目標框
+                    targetBox.style.top = `${Math.random()*30+20}%`;
+                    targetBox.style.left = `${Math.random()*30+20}%`;
+                    targetBox.style.width = `${Math.random()*30+30}%`;
+                    targetBox.style.height = `${Math.random()*30+30}%`;
+                    targetBox.classList.remove('hidden');
+
+                    document.getElementById('vision-status').innerText = "特徵鎖定完畢";
+                    document.getElementById('vision-status').className = "text-emerald-400";
+                    document.getElementById('stat-color').innerText = "CYAN-MATRIX";
+                    document.getElementById('stat-noise').innerText = (Math.random()*0.02).toFixed(4);
+                }
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
         }
 
-        input.addEventListener('keydown', async function(e) {
-            if (e.key === 'Enter') {
-                const cmdLine = input.value.trim();
-                if (!cmdLine) return;
-                printOutput(`root@nexus-core:~# ${cmdLine}`, 'log-green');
-                input.value = '';
-                await executeCommand(cmdLine);
+        // 終端機互動
+        const terminalScreen = document.getElementById('terminal-screen');
+        const cmdInput = document.getElementById('cmd-input');
+
+        cmdInput.addEventListener('keydown', async function(e) {
+            if(e.key === 'Enter') {
+                const cmd = cmdInput.value.trim();
+                if(!cmd) return;
+                printTerm(`root@nexus:~# ${cmd}`, 'text-emerald-400');
+                cmdInput.value = '';
+                await handleTermCmd(cmd.toLowerCase());
             }
         });
 
-        async function executeCommand(fullCmd) {
-            const args = fullCmd.split(' ');
-            const cmd = args[0].toLowerCase();
-            const param = args[1];
+        function printTerm(html, colorClass = 'text-[#00f3ff]') {
+            const div = document.createElement('div');
+            div.className = colorClass;
+            div.innerHTML = html;
+            terminalScreen.appendChild(div);
+            terminalScreen.scrollTop = terminalScreen.scrollHeight;
+        }
 
-            switch(cmd) {
+        async function handleTermCmd(cmd) {
+            const parts = cmd.split(' ');
+            switch(parts[0]) {
                 case 'help':
-                    printOutput(`
-可用指令核心清單：
-  <span class="log-yellow">help</span>          - 顯示本說明選單
-  <span class="log-yellow">clear</span>         - 清空終端機螢幕緩衝區
-  <span class="log-yellow">sysinfo</span>       - 查詢分散式節點硬體與安全狀態
-  <span class="log-yellow">nmap</span>          - 執行目標主機埠掃描 (例: nmap 192.168.1.1)
-  <span class="log-yellow">analyze</span>       - 啟動影像/文字神經網路深度特徵萃取
-  <span class="log-yellow">matrix</span>        - 啟動全螢幕矩陣代碼雨 (點擊任意處退出)
-  <span class="log-yellow">cat</span>           - 讀取內部加密檔案 (例: cat security.conf)
-                    `);
+                    printTerm(`可用指令: <span class="text-yellow-400">help</span>, <span class="text-yellow-400">clear</span>, <span class="text-yellow-400">sysinfo</span>, <span class="text-yellow-400">nmap [ip]</span>, <span class="text-yellow-400">scan</span>`);
                     break;
-
                 case 'clear':
-                    screen.innerHTML = '';
+                    terminalScreen.innerHTML = '';
                     break;
-
                 case 'sysinfo':
-                    printOutput(`
-[HARDWARE & KERNEL STATUS METRICS]
-  Kernel Build: Nexus-OS 9.04-Alpha x86_64
-  Uptime: 128 hours, 42 minutes
-  Neural Processor: TPU-V4 Core @ 5.2GHz (32 Threads Active)
-  Allocated Memory: 8.4 GB / 32.0 GB
-  Encryption Tunnel: AES-256-GCM (SEC-9 Verified)
-                    `);
+                    printTerm(`Nexus-OS 12.4 Kernel Active | TPU Core: 32 Threads | Security: Max`);
                     break;
-
                 case 'nmap':
-                    if (!param) {
-                        printOutput('錯誤：未指定目標主機。用法: nmap <target_ip>', 'log-red');
-                        break;
-                    }
-                    printOutput(`Starting Nmap 7.94 ( https://nmap.org ) at 2026-08-08 20:35 CST`, 'log-yellow');
-                    printOutput(`Initiating SYN Stealth Scan against target ${param}...`);
-                    input.disabled = true;
-                    await sleep(400);
-                    printOutput(`[+] Discovered open port 22/tcp (ssh)`);
-                    await sleep(350);
-                    printOutput(`[+] Discovered open port 80/tcp (http)`);
-                    await sleep(450);
-                    printOutput(`[+] Discovered open port 443/tcp (https - secure tunnel)`);
-                    await sleep(300);
-                    printOutput(`Nmap done: 1 IP address scanned successfully in 1.20 seconds.`, 'log-green');
-                    input.disabled = false;
-                    input.focus();
+                    printTerm(`正在對 ${parts[1] || '127.0.0.1'} 進行連接埠掃描...`, 'text-yellow-400');
+                    await new Promise(r => setTimeout(r, 800));
+                    printTerm(`[+] 發現開放埠: 22 (ssh), 80 (http), 443 (https-secure)`, 'text-emerald-400');
                     break;
-
-                case 'analyze':
-                    printOutput(`[AI_CORE] 正在初始化 TensorFlow 輕量化視覺神經網路權重...`, 'log-yellow');
-                    input.disabled = true;
-                    await sleep(600);
-                    printOutput(`[+] 影像光學邊緣偵測 (Edge Detection) 矩陣建構完畢。`);
-                    await sleep(500);
-                    printOutput(`[+] 成功辨識特徵物件：主體信賴度 99.8%`);
-                    printOutput(`[+] 語意矩陣分析：無惡意代碼注入，訊號穩定。`, 'log-green');
-                    input.disabled = false;
-                    input.focus();
+                case 'scan':
+                    printTerm(`[AI] 全域漏洞與影像特徵掃描完成：未發現威脅入侵。`, 'text-emerald-400');
                     break;
-
-                case 'cat':
-                    if (param === 'security.conf') {
-                        printOutput(`[CONFIG]\nFIREWALL_MODE=STRICT\nENCRYPTION_KEY=0x9FA4B2\nALLOW_TUNNEL=TRUE`, 'log-cyan');
-                    } else {
-                        printOutput(`cat: ${param || 'unknown'}: No such file or directory`, 'log-red');
-                    }
-                    break;
-
-                case 'matrix':
-                    printOutput(`[!] 啟動矩陣串流...`, 'log-yellow');
-                    startMatrixRain();
-                    break;
-
                 default:
-                    printOutput(`zsh: command not found: ${cmd}。輸入 help 取得支援的指令。`, 'log-red');
+                    printTerm(`指令未識別: ${parts[0]}。輸入 help 取得說明。`, 'text-red-400');
                     break;
             }
-            screen.scrollTop = screen.scrollHeight;
         }
 
-        function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-
-        function startMatrixRain() {
-            const wrap = document.createElement('div');
-            wrap.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;background:black;z-index:9999;overflow:hidden;";
-            const canvas = document.createElement('canvas');
-            wrap.appendChild(canvas);
-            document.body.appendChild(wrap);
-            const ctx = canvas.getContext('2d');
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
-            const fontSize = 14;
-            const columns = canvas.width / fontSize;
-            const drops = Array.from({length: columns}, () => 1);
-            const interval = setInterval(() => {
-                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#00ff66';
-                ctx.font = fontSize + 'px monospace';
-                for (let i = 0; i < drops.length; i++) {
-                    const text = letters[Math.floor(Math.random() * letters.length)];
-                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                    drops[i]++;
-                }
-            }, 30);
-            wrap.addEventListener('click', () => {
-                clearInterval(interval);
-                document.body.removeChild(wrap);
-                input.focus();
-            }, { once: true });
-        }
+        // 文本解密按鈕
+        document.getElementById('btn-decrypt').addEventListener('click', () => {
+            const val = document.getElementById('text-input').value.trim();
+            const out = document.getElementById('text-output');
+            if(!val) return;
+            out.innerHTML = `<p class="text-yellow-400">> 正在解構文本矩陣...</p>`;
+            setTimeout(() => {
+                out.innerHTML = `
+                    <p class="text-white font-bold">> 解析成功 (HASH: #0x9FA)</p>
+                    <p>- 長度維度: ${val.length} 位元組</p>
+                    <p>- 狀態: <span class="text-emerald-400">安全無異常</span></p>
+                `;
+            }, 600);
+        });
     </script>
 </body>
 </html>
