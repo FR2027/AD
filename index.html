@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS-OMNI // 12-Core Cyber Warfare Operations Center</title>
+    <title>NEXUS-OMNI // KERNEL_WARFARE_SUITE_v12.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
@@ -18,208 +18,182 @@
             flex-direction: column;
             user-select: none;
         }
-        /* CRT 復古光澤掃描線 */
         body::after {
             content: " ";
             display: block;
             position: fixed;
             top: 0; left: 0; bottom: 0; right: 0;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%);
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
             z-index: 999;
             background-size: 100% 4px;
             pointer-events: none;
         }
         .hud-panel {
-            border: 1px solid rgba(0, 243, 255, 0.35);
-            background: rgba(2, 12, 27, 0.92);
-            box-shadow: inset 0 0 15px rgba(0, 243, 255, 0.05);
+            border: 1px dashed rgba(0, 243, 255, 0.4);
+            background: rgba(1, 8, 18, 0.95);
             position: relative;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
         .hud-panel::before {
             content: '';
             position: absolute;
-            top: 0; left: 0; width: 4px; height: 4px;
+            top: 0; right: 0; width: 6px; height: 6px;
             background: #00f3ff;
+        }
+        .scroll-terminal {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 160px;
+            scrollbar-width: thin;
+            scrollbar-color: #00f3ff #010409;
         }
         ::-webkit-scrollbar { width: 3px; height: 3px; }
         ::-webkit-scrollbar-track { background: #010409; }
-        ::-webkit-scrollbar-thumb { background: #00f3ff44; }
+        ::-webkit-scrollbar-thumb { background: #00f3ff; }
     </style>
 </head>
-<body class="p-1.5 gap-1.5 flex flex-col">
+<body class="p-1 gap-1 flex flex-col">
 
-    <!-- 頂部全域狀態列 -->
-    <header class="hud-panel px-3 py-1 flex justify-between items-center text-xs z-20">
-        <div class="flex items-center space-x-3">
-            <span class="inline-block w-2.5 h-2.5 bg-[#00f3ff] rounded-full animate-ping"></span>
-            <span class="font-bold text-white text-sm">NEXUS_OMNI // 12-CORE COMMAND CENTER v12.0</span>
-        </div>
-        <div class="flex items-center space-x-6 text-[11px]">
-            <div>權限: <span class="text-emerald-400 font-bold">ROOT</span></div>
-            <div>加密: <span class="text-white">AES-256</span></div>
-            <div id="sys-clock" class="text-white font-bold">00:00:00</div>
+    <header class="hud-panel px-2 py-1 flex justify-between items-center text-[11px] z-20 border-solid">
+        <div><span class="animate-ping inline-block w-2 h-2 bg-[#00f3ff] rounded-full mr-1"></span>NEXUS_OMNI // OVERRIDE_GRID_v12.4 [SEC-ROOT]</div>
+        <div class="flex gap-4">
+            <div>UID: 0 [ROOT]</div>
+            <div>CIPHER: AES-256</div>
+            <div id="sys-clock">00:00:00</div>
         </div>
     </header>
 
-    <!-- 12宮格戰情室佈局 (4 欄 x 3 列) -->
-    <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-1.5 flex-1 min-h-0 z-10">
+    <main class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-1 flex-1 min-h-0 z-10 p-1">
 
-        <!-- [1] 終端機命令列 -->
-        <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white flex justify-between">
-                <span>[1] SYS_CLI 終端交互核心</span>
-                <span class="text-emerald-400">READY</span>
+        <!-- 1 -->
+        <div class="hud-panel p-2 transform rotate-[-0.3deg]">
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold flex justify-between">
+                <span>[01] TERMINAL_CLI</span><span class="text-emerald-400">ACTIVE</span>
             </div>
-            <div id="term-screen" class="flex-1 bg-black/80 border border-[#00f3ff]/20 rounded p-1 overflow-y-auto text-[11px] space-y-0.5 font-mono text-[#00f3ff]">
-                <p>輸入 help 查詢指令。</p>
+            <div id="term-screen" class="scroll-terminal bg-black/90 border border-[#00f3ff]/20 p-1 text-[10px] space-y-1 font-mono text-[#00f3ff]">
+                <p>> System initialized. Type 'help' for available binaries.</p>
             </div>
-            <div class="flex items-center mt-1 border border-[#00f3ff]/40 bg-black px-1.5 py-0.5 rounded">
-                <span class="text-[#00f3ff] mr-1 text-[11px]">#</span>
-                <input type="text" id="term-input" class="bg-transparent border-none outline-none text-[11px] text-white w-full font-mono" placeholder="help, ping, nmap...">
+            <div class="flex items-center mt-1 border border-[#00f3ff]/50 bg-black px-1 py-0.5">
+                <span class="text-[#00f3ff] mr-1 text-[10px]">#</span>
+                <input type="text" id="term-input" class="bg-transparent border-none outline-none text-[10px] text-white w-full font-mono" placeholder="exec cmd...">
             </div>
         </div>
 
-        <!-- [2] 影像光學分析 -->
-        <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white flex justify-between">
-                <span>[2] OPTICAL_ANALYZER 影像像素</span>
-                <span id="img-status" class="text-yellow-400">等待載入</span>
+        <!-- 2 -->
+        <div class="hud-panel p-2 transform translate-y-1">
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold flex justify-between">
+                <span>[02] OPTICAL_ANALYZER</span><span id="img-status" class="text-yellow-400">WAIT_INPUT</span>
             </div>
-            <div id="drop-zone" class="flex-1 border border-dashed border-[#00f3ff]/40 rounded relative flex items-center justify-center overflow-hidden bg-black cursor-pointer group">
-                <div id="vision-ph" class="text-center p-1">
-                    <div class="text-[10px] text-[#00f3ff]">⊕ 點擊或拖曳圖片上傳</div>
-                </div>
+            <div id="drop-zone" class="scroll-terminal border border-dashed border-[#00f3ff]/50 relative flex items-center justify-center bg-black cursor-pointer">
+                <div id="vision-ph" class="text-center p-1 text-[9px]">DROP_IMAGE_OR_CLICK</div>
                 <input type="file" id="file-input" accept="image/*" class="hidden">
                 <canvas id="vision-canvas" class="max-h-full max-w-full object-contain hidden"></canvas>
             </div>
             <div class="grid grid-cols-2 gap-1 mt-1 text-[9px]">
-                <div class="hud-panel p-1">解析度: <span id="res-out" class="text-white">--</span></div>
-                <div class="hud-panel p-1">平均灰階: <span id="bright-out" class="text-white">--</span></div>
+                <div class="hud-panel p-0.5">RES: <span id="res-out" class="text-white">--</span></div>
+                <div class="hud-panel p-0.5">LUMA: <span id="bright-out" class="text-white">--</span></div>
             </div>
         </div>
 
-        <!-- [3] SHA-256 密碼學雜湊 -->
-        <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [3] CRYPTO_SHA256 雜湊運算
-            </div>
-            <textarea id="hash-input" class="w-full h-12 bg-black border border-[#00f3ff]/40 rounded p-1 text-[10px] text-white outline-none resize-none mb-1" placeholder="輸入文字..."></textarea>
-            <button id="btn-hash" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 rounded text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black mb-1">計算雜湊</button>
-            <div id="hash-out" class="flex-1 bg-black border border-[#00f3ff]/30 rounded p-1 overflow-y-auto text-[9px] text-[#00f3ff]/90 break-all">等待輸入...</div>
+        <!-- 3 -->
+        <div class="hud-panel p-2 transform rotate-[0.2deg]">
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[03] CRYPTO_SHA256_ENGINE</div>
+            <textarea id="hash-input" class="w-full h-10 bg-black border border-[#00f3ff]/40 p-1 text-[9px] text-white outline-none resize-none mb-1" placeholder="input string..."></textarea>
+            <button id="btn-hash" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black mb-1">EXECUTE_HASH</button>
+            <div id="hash-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] break-all">AWAITING_BUFFER...</div>
         </div>
 
-        <!-- [4] 本機環境探測 -->
+        <!-- 4 -->
         <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [4] ENV_DIAGNOSTIC 客戶端環境
-            </div>
-            <div id="env-box" class="flex-1 overflow-y-auto text-[10px] space-y-1 text-[#00f3ff]/90">
-                <p>> 偵測中...</p>
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[04] CLIENT_ENV_DIAGNOSTIC</div>
+            <div id="env-box" class="scroll-terminal text-[9px] space-y-1 text-[#00f3ff]/90">
+                <p>> Scanning client hardware vectors...</p>
             </div>
         </div>
 
-        <!-- [5] 網路真實 Ping 測試 -->
-        <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [5] LATENCY_PING 迴圈延遲測量
-            </div>
-            <div id="ping-box" class="flex-1 bg-black border border-[#00f3ff]/30 rounded p-1 overflow-y-auto text-[10px] mb-1">點擊下方按鈕測試真實網路延遲。</div>
-            <button id="btn-ping" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 rounded text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black">發送 Ping 請求</button>
+        <!-- 5 -->
+        <div class="hud-panel p-2 transform -translate-x-0.5">
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[05] LATENCY_PING_TESTER</div>
+            <div id="ping-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] mb-1">Ready for round-trip execution.</div>
+            <button id="btn-ping" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">INIT_PING</button>
         </div>
 
-        <!-- [6] Base64 編解碼器 -->
+        <!-- 6 -->
         <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [6] BASE64_CODEC 編解碼轉換
-            </div>
-            <input type="text" id="b64-input" class="w-full bg-black border border-[#00f3ff]/40 rounded p-1 text-[10px] text-white outline-none mb-1" placeholder="輸入明文或 Base64...">
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[06] BASE64_CODEC</div>
+            <input type="text" id="b64-input" class="w-full bg-black border border-[#00f3ff]/40 p-1 text-[9px] text-white outline-none mb-1" placeholder="payload...">
             <div class="grid grid-cols-2 gap-1 mb-1">
-                <button id="btn-b64-enc" class="bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 rounded text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">加密編碼</button>
-                <button id="btn-b64-dec" class="bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 rounded text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">解密解碼</button>
+                <button id="btn-b64-enc" class="bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">ENCODE</button>
+                <button id="btn-b64-dec" class="bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">DECODE</button>
             </div>
-            <div id="b64-out" class="flex-1 bg-black border border-[#00f3ff]/30 rounded p-1 text-[9px] break-all overflow-y-auto">輸出結果...</div>
+            <div id="b64-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] break-all">OUTPUT_BUFFER...</div>
         </div>
 
-        <!-- [7] 密碼產生器 -->
-        <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [7] PASSWORD_GEN 高強度密鑰
-            </div>
-            <div id="pwd-out" class="flex-1 bg-black border border-[#00f3ff]/30 rounded p-1 text-xs text-white flex items-center justify-center font-mono mb-1">NEXUS#2026!Sec</div>
-            <button id="btn-pwd" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 rounded text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black">產生隨機金鑰</button>
+        <!-- 7 -->
+        <div class="hud-panel p-2 transform rotate-[-0.2deg]">
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[07] PASSWORD_GENERATOR</div>
+            <div id="pwd-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[10px] text-white flex items-center justify-center font-mono mb-1">NEXUS#2026!Sec</div>
+            <button id="btn-pwd" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">GENERATE_KEY</button>
         </div>
 
-        <!-- [8] 封包攔截流 -->
+        <!-- 8 -->
         <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white flex justify-between">
-                <span>[8] PACKET_SNIFFER 封包攔截</span>
-                <span class="text-red-400 animate-pulse">LIVE</span>
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold flex justify-between">
+                <span>[08] PACKET_SNIFFER</span><span class="text-red-400 animate-pulse">REC</span>
             </div>
-            <div id="packet-box" class="flex-1 bg-black border border-[#00f3ff]/30 rounded p-1 overflow-y-auto text-[9px] space-y-0.5 text-[#00f3ff]/80">
-                <p>> 監聽介面啟用...</p>
+            <div id="packet-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] space-y-0.5 text-[#00f3ff]/80">
+                <p>> Interface eth0 active...</p>
             </div>
         </div>
 
-        <!-- [9] 硬體核心監控 -->
+        <!-- 9 -->
         <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [9] SYS_MONITOR 硬體核心指標
-            </div>
-            <div class="space-y-2 text-[10px] flex-1 flex flex-col justify-center">
-                <div class="flex justify-between"><span>TPU 核心溫度:</span> <span id="tpu-temp" class="text-yellow-400">42.1°C</span></div>
-                <div class="flex justify-between"><span>記憶體使用率:</span> <span class="text-white">38.4% (12.2GB)</span></div>
-                <div class="flex justify-between"><span>網路吞吐量:</span> <span class="text-emerald-400">4.12 GB/s</span></div>
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[09] HARDWARE_TELEMETRY</div>
+            <div class="scroll-terminal space-y-2 text-[9px] flex flex-col justify-center">
+                <div class="flex justify-between"><span>TPU_TEMP:</span> <span id="tpu-temp" class="text-yellow-400">42.1°C</span></div>
+                <div class="flex justify-between"><span>RAM_USAGE:</span> <span class="text-white">38.4%</span></div>
+                <div class="flex justify-between"><span>BANDWIDTH:</span> <span class="text-emerald-400">4.12 GB/S</span></div>
             </div>
         </div>
 
-        <!-- [10] IP 路由節點模擬 -->
-        <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [10] IP_GEO_SIM 跨國節點追蹤
-            </div>
-            <div id="geo-box" class="flex-1 bg-black border border-[#00f3ff]/30 rounded p-1 overflow-y-auto text-[9px] mb-1">> 節點: ASIA-TAIPEI-01 (穩定)</div>
-            <button id="btn-geo" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 rounded text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black">重新路由追蹤</button>
+        <!-- 10 -->
+        <div class="hud-panel p-2 transform translate-x-1">
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[10] GEO_IP_ROUTING</div>
+            <div id="geo-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] mb-1">> NODE: ASIA-TAIPEI-01</div>
+            <button id="btn-geo" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">REROUTE</button>
         </div>
 
-        <!-- [11] 安全稽核日誌 -->
+        <!-- 11 -->
         <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [11] EVENT_LOGGER 安全事件稽核
-            </div>
-            <div id="log-box" class="flex-1 bg-black border border-[#00f3ff]/30 rounded p-1 overflow-y-auto text-[9px] space-y-0.5 text-[#00f3ff]/70">
-                <p>> 系統防禦機制全線啟動。</p>
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[11] SECURITY_AUDIT_LOGS</div>
+            <div id="log-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] space-y-0.5 text-[#00f3ff]/70">
+                <p>> Firewall defenses fully engaged.</p>
             </div>
         </div>
 
-        <!-- [12] 系統控制開關 -->
-        <div class="hud-panel p-2">
-            <div class="text-[10px] font-bold border-b border-[#00f3ff]/30 pb-1 mb-1 text-white">
-                [12] CONTROL_PANEL 全局控制
-            </div>
-            <div class="flex flex-col gap-1.5 flex-1 justify-center">
-                <button id="btn-matrix" class="w-full bg-emerald-500/20 border border-emerald-400 text-emerald-400 py-1 rounded text-[10px] font-bold hover:bg-emerald-400 hover:text-black">啟動矩陣代碼雨</button>
-                <button id="btn-fullscreen" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 rounded text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black">切換全螢幕模式</button>
+        <!-- 12 -->
+        <div class="hud-panel p-2 transform rotate-[0.3deg]">
+            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[12] KERNEL_CONTROLS</div>
+            <div class="scroll-terminal flex flex-col gap-1 justify-center">
+                <button id="btn-matrix" class="w-full bg-emerald-500/20 border border-emerald-400 text-emerald-400 py-1 text-[9px] font-bold hover:bg-emerald-400 hover:text-black">LAUNCH_MATRIX</button>
+                <button id="btn-fullscreen" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">TOGGLE_FULLSCREEN</button>
             </div>
         </div>
 
     </main>
 
-    <!-- 底部資訊列 -->
-    <footer class="hud-panel px-3 py-1 flex justify-between items-center text-[10px] text-[#00f3ff]/60 z-20">
-        <div>COORDINATE: 24.81° N, 120.96° E // CORE STATUS: OPTIMAL</div>
-        <div class="text-white">ALL 12 MODULES ACTIVE</div>
+    <footer class="hud-panel px-2 py-0.5 flex justify-between items-center text-[9px] text-[#00f3ff]/60 z-20 border-solid">
+        <div>COORDINATES: 24.81° N, 120.96° E // STREAM_ACTIVE</div>
+        <div class="text-white">ALL 12 MODULES OPERATIONAL</div>
     </footer>
 
-    <!-- JavaScript 互動運算核心 -->
     <script>
-        // 全域時鐘
         setInterval(() => {
             document.getElementById('sys-clock').innerText = new Date().toTimeString().split(' ')[0];
         }, 1000);
 
-        // [1] 終端機互動
         const termScreen = document.getElementById('term-screen');
         const termInput = document.getElementById('term-input');
         termInput.addEventListener('keydown', async (e) => {
@@ -229,26 +203,25 @@
                 termScreen.innerHTML += `<p class="text-emerald-400">> ${cmd}</p>`;
                 termInput.value = '';
                 await handleTerm(cmd.toLowerCase());
+                termScreen.scrollTop = termScreen.scrollHeight;
             }
         });
         async function handleTerm(cmd) {
             if (cmd === 'help') {
-                termScreen.innerHTML += `<p>可用: help, clear, sysinfo, ping</p>`;
+                termScreen.innerHTML += `<p>COMMANDS: help, clear, sysinfo, ping</p>`;
             } else if (cmd === 'clear') {
                 termScreen.innerHTML = '';
             } else if (cmd === 'sysinfo') {
-                termScreen.innerHTML += `<p>Nexus-OS v12.0 | Threads: ${navigator.hardwareConcurrency || 4}</p>`;
+                termScreen.innerHTML += `<p>Nexus-OS v12.0 | CPU Threads: ${navigator.hardwareConcurrency || 4}</p>`;
             } else if (cmd === 'ping') {
                 termScreen.innerHTML += `<p class="text-yellow-400">Pinging 127.0.0.1...</p>`;
                 await new Promise(r => setTimeout(r, 400));
-                termScreen.innerHTML += `<p class="text-emerald-400">64 bytes: time=1.2ms</p>`;
+                termScreen.innerHTML += `<p class="text-emerald-400">Reply: time=0.9ms</p>`;
             } else {
-                termScreen.innerHTML += `<p class="text-red-400">未知指令: ${cmd}</p>`;
+                termScreen.innerHTML += `<p class="text-red-400">ERR: command not recognized</p>`;
             }
-            termScreen.scrollTop = termScreen.scrollHeight;
         }
 
-        // [2] 影像光學分析
         const dropZone = document.getElementById('drop-zone');
         const fileInput = document.getElementById('file-input');
         const visionCanvas = document.getElementById('vision-canvas');
@@ -268,7 +241,7 @@
                         for(let i=0; i<data.length; i+=4) sum += (data[i]*0.299 + data[i+1]*0.587 + data[i+2]*0.114);
                         document.getElementById('res-out').innerText = `${img.width}x${img.height}`;
                         document.getElementById('bright-out').innerText = Math.round(sum/(data.length/4));
-                        document.getElementById('img-status').innerText = "分析完成";
+                        document.getElementById('img-status').innerText = "DONE";
                         document.getElementById('vision-ph').classList.add('hidden');
                         visionCanvas.classList.remove('hidden');
                     }
@@ -278,89 +251,84 @@
             }
         });
 
-        // [3] SHA-256 雜湊
         document.getElementById('btn-hash').addEventListener('click', async () => {
             const val = document.getElementById('hash-input').value;
             if (!val) return;
             const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(val));
             const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-            document.getElementById('hash-out').innerText = hex;
+            const out = document.getElementById('hash-out');
+            out.innerHTML += `<p class="text-white mt-1">> ${hex}</p>`;
+            out.scrollTop = out.scrollHeight;
         });
 
-        // [4] 本機環境探測
         document.getElementById('env-box').innerHTML = `
-            <p>OS: ${navigator.platform}</p>
-            <p>CPU 執行緒: ${navigator.hardwareConcurrency || '未知'} 核心</p>
-            <p>螢幕: ${window.screen.width}x${window.screen.height}</p>
-            <p>線上狀態: ${navigator.onLine ? '已連線' : '離線'}</p>
+            <p>PLATFORM: ${navigator.platform}</p>
+            <p>THREADS: ${navigator.hardwareConcurrency || 'N/A'}</p>
+            <p>SCREEN: ${window.screen.width}x${window.screen.height}</p>
+            <p>ONLINE: ${navigator.onLine ? 'TRUE' : 'FALSE'}</p>
         `;
 
-        // [5] 網路 Ping 測試
         document.getElementById('btn-ping').addEventListener('click', async () => {
             const box = document.getElementById('ping-box');
-            box.innerHTML = `<span class="text-yellow-400">測量中...</span>`;
+            box.innerHTML += `<p class="text-yellow-400">> Sending ICMP packet...</p>`;
             const start = performance.now();
             try {
                 await fetch(window.location.href, { method: 'HEAD', cache: 'no-store' });
                 const lat = Math.round(performance.now() - start);
-                box.innerHTML = `<span class="text-emerald-400">迴圈延遲: ${lat} ms (極佳)</span>`;
+                box.innerHTML += `<p class="text-emerald-400">> RTT: ${lat}ms</p>`;
             } catch(e) {
-                box.innerHTML = `<span class="text-red-400">測量失敗</span>`;
+                box.innerHTML += `<p class="text-red-400">> TIMEOUT</p>`;
             }
+            box.scrollTop = box.scrollHeight;
         });
 
-        // [6] Base64 編解碼
         document.getElementById('btn-b64-enc').addEventListener('click', () => {
             const v = document.getElementById('b64-input').value;
             try { document.getElementById('b64-out').innerText = btoa(unescape(encodeURIComponent(v))); } catch(e) {}
         });
         document.getElementById('btn-b64-dec').addEventListener('click', () => {
             const v = document.getElementById('b64-input').value;
-            try { document.getElementById('b64-out').innerText = decodeURIComponent(escape(atob(v))); } catch(e) { document.getElementById('b64-out').innerText = '格式錯誤'; }
+            try { document.getElementById('b64-out').innerText = decodeURIComponent(escape(atob(v))); } catch(e) { document.getElementById('b64-out').innerText = 'ERR: DECODE FAIL'; }
         });
 
-        // [7] 密碼產生器
         document.getElementById('btn-pwd').addEventListener('click', () => {
             const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$!";
             let pwd = Array.from({length: 16}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
             document.getElementById('pwd-out').innerText = pwd;
         });
 
-        // [8] 封包攔截流
         const packetBox = document.getElementById('packet-box');
-        const hexes = ["0x4F9A", "SYN_ACK", "TUNNEL_OK", "AUTH_PASS", "SEC_HANDSHAKE"];
+        const hexes = ["0x4F9A", "SYN_ACK", "TUNNEL_OK", "AUTH_PASS", "SEC_HANDSHAKE", "TCP_RESET"];
         setInterval(() => {
-            if(packetBox.children.length > 20) packetBox.removeChild(packetBox.firstChild);
+            if(packetBox.children.length > 30) packetBox.removeChild(packetBox.firstChild);
             const p = document.createElement('p');
             p.innerText = `> [${Math.random().toString(36).substring(2,7).toUpperCase()}]: ${hexes[Math.floor(Math.random()*hexes.length)]}`;
             packetBox.appendChild(p);
             packetBox.scrollTop = packetBox.scrollHeight;
-        }, 600);
+        }, 500);
 
-        // [9] 硬體溫度模擬
         setInterval(() => {
-            document.getElementById('tpu-temp').innerText = (40 + Math.random() * 5).toFixed(1) + '°C';
+            document.getElementById('tpu-temp').innerText = (40 + Math.random() * 6).toFixed(1) + '°C';
         }, 2000);
 
-        // [10] 路由追蹤
         const geoNodes = ["ASIA-TOKYO-02", "EU-FRANKFURT-04", "US-WEST-01", "ASIA-TAIPEI-01"];
         document.getElementById('btn-geo').addEventListener('click', () => {
             const node = geoNodes[Math.floor(Math.random()*geoNodes.length)];
-            document.getElementById('geo-box').innerHTML = `> 已切換路由節點: <span class="text-emerald-400">${node}</span>`;
+            const box = document.getElementById('geo-box');
+            box.innerHTML += `<p>> Switched to: <span class="text-emerald-400">${node}</span></p>`;
+            box.scrollTop = box.scrollHeight;
         });
 
-        // [11] 安全稽核日誌
         const logBox = document.getElementById('log-box');
-        const logs = ["記憶體分頁表同步。", "防火牆阻斷異常連線。", "加密通道重新交握。", "核心防禦模組正常。"];
+        const logs = ["Memory page sync complete.", "Inbound connection filtered.", "Handshake re-established.", "Kernel integrity verified."];
         setInterval(() => {
-            if(logBox.children.length > 15) logBox.removeChild(logBox.firstChild);
+            if(logBox.children.length > 25) logBox.removeChild(logBox.firstChild);
             const p = document.createElement('p');
             p.innerText = `> [${new Date().toTimeString().split(' ')[0]}] ${logs[Math.floor(Math.random()*logs.length)]}`;
             logBox.appendChild(p);
             logBox.scrollTop = logBox.scrollHeight;
-        }, 3000);
+        }, 2500);
 
-        // [12] 控制面板
         document.getElementById('btn-fullscreen').addEventListener('click', () => {
             if (!document.fullscreenElement) document.documentElement.requestFullscreen();
             else document.exitFullscreen();
@@ -384,7 +352,7 @@
                 ctx.font = '14px monospace';
                 drops.forEach((y, i) => {
                     ctx.fillText(letters[Math.floor(Math.random()*letters.length)], i*14, y*14);
-                    if(y*14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    if(y*14 > canvas.height && Math.random() > 0.975) drops.index = 0;
                     drops[i]++;
                 });
             }, 30);
