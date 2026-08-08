@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEXUS-OMNI // KERNEL_WARFARE_SUITE_v12.0</title>
+    <title>NEXUS_OMNI // HARDCORE_CYBER_WARFARE_SUITE_v15.0</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
@@ -12,11 +12,11 @@
             font-family: 'Share Tech Mono', monospace;
             background-color: #010409;
             color: #00f3ff;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             user-select: none;
+            overflow-x: hidden;
         }
         body::after {
             content: " ";
@@ -45,7 +45,8 @@
         .scroll-terminal {
             flex: 1;
             overflow-y: auto;
-            max-height: 160px;
+            max-height: 180px;
+            min-height: 120px;
             scrollbar-width: thin;
             scrollbar-color: #00f3ff #010409;
         }
@@ -54,141 +55,187 @@
         ::-webkit-scrollbar-thumb { background: #00f3ff; }
     </style>
 </head>
-<body class="p-1 gap-1 flex flex-col">
+<body class="p-2 gap-2 flex flex-col">
 
-    <header class="hud-panel px-2 py-1 flex justify-between items-center text-[11px] z-20 border-solid">
-        <div><span class="animate-ping inline-block w-2 h-2 bg-[#00f3ff] rounded-full mr-1"></span>NEXUS_OMNI // OVERRIDE_GRID_v12.4 [SEC-ROOT]</div>
-        <div class="flex gap-4">
+    <!-- 頂部列 -->
+    <header class="hud-panel px-3 py-2 flex flex-col sm:flex-row justify-between items-start sm:items-center text-[10px] sm:text-[11px] z-20 gap-1">
+        <div class="flex items-center gap-2">
+            <span class="animate-ping inline-block w-2 h-2 bg-[#00f3ff] rounded-full"></span>
+            <span class="font-bold text-white">NEXUS_OMNI // MULTI_WARFARE_GRID [SEC-ROOT]</span>
+        </div>
+        <div class="flex flex-wrap gap-3 text-[#00f3ff]/80">
             <div>UID: 0 [ROOT]</div>
             <div>CIPHER: AES-256</div>
-            <div id="sys-clock">00:00:00</div>
+            <div id="sys-clock" class="text-white">00:00:00</div>
         </div>
     </header>
 
-    <main class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-1 flex-1 min-h-0 z-10 p-1">
+    <!-- 響應式排版：手機自動變單欄，平板雙欄，電腦四欄 -->
+    <main class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 flex-1 z-10">
 
-        <!-- 1 -->
-        <div class="hud-panel p-2 transform rotate-[-0.3deg]">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold flex justify-between">
+        <!-- 01: TERMINAL CLI -->
+        <div class="hud-panel p-3 transform rotate-[-0.2deg]">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold flex justify-between">
                 <span>[01] TERMINAL_CLI</span><span class="text-emerald-400">ACTIVE</span>
             </div>
-            <div id="term-screen" class="scroll-terminal bg-black/90 border border-[#00f3ff]/20 p-1 text-[10px] space-y-1 font-mono text-[#00f3ff]">
-                <p>> System initialized. Type 'help' for available binaries.</p>
+            <div id="term-screen" class="scroll-terminal bg-black/90 border border-[#00f3ff]/20 p-2 text-[11px] space-y-1 font-mono text-[#00f3ff]">
+                <p>> Kernel online. Type 'help' for binaries.</p>
             </div>
-            <div class="flex items-center mt-1 border border-[#00f3ff]/50 bg-black px-1 py-0.5">
-                <span class="text-[#00f3ff] mr-1 text-[10px]">#</span>
-                <input type="text" id="term-input" class="bg-transparent border-none outline-none text-[10px] text-white w-full font-mono" placeholder="exec cmd...">
+            <div class="flex items-center mt-2 border border-[#00f3ff]/50 bg-black px-2 py-1">
+                <span class="text-[#00f3ff] mr-2 text-[11px]">#</span>
+                <input type="text" id="term-input" class="bg-transparent border-none outline-none text-[11px] text-white w-full font-mono" placeholder="exec cmd...">
             </div>
         </div>
 
-        <!-- 2 -->
-        <div class="hud-panel p-2 transform translate-y-1">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold flex justify-between">
+        <!-- 02: OPTICAL ANALYZER -->
+        <div class="hud-panel p-3 transform translate-y-0.5">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold flex justify-between">
                 <span>[02] OPTICAL_ANALYZER</span><span id="img-status" class="text-yellow-400">WAIT_INPUT</span>
             </div>
-            <div id="drop-zone" class="scroll-terminal border border-dashed border-[#00f3ff]/50 relative flex items-center justify-center bg-black cursor-pointer">
-                <div id="vision-ph" class="text-center p-1 text-[9px]">DROP_IMAGE_OR_CLICK</div>
+            <div id="drop-zone" class="scroll-terminal border border-dashed border-[#00f3ff]/50 relative flex items-center justify-center bg-black cursor-pointer min-h-[120px]">
+                <div id="vision-ph" class="text-center p-2 text-[10px] text-[#00f3ff]/70">DROP_IMAGE_OR_CLICK</div>
                 <input type="file" id="file-input" accept="image/*" class="hidden">
                 <canvas id="vision-canvas" class="max-h-full max-w-full object-contain hidden"></canvas>
             </div>
-            <div class="grid grid-cols-2 gap-1 mt-1 text-[9px]">
-                <div class="hud-panel p-0.5">RES: <span id="res-out" class="text-white">--</span></div>
-                <div class="hud-panel p-0.5">LUMA: <span id="bright-out" class="text-white">--</span></div>
+            <div class="grid grid-cols-2 gap-2 mt-2 text-[10px]">
+                <div class="hud-panel p-1">RES: <span id="res-out" class="text-white">--</span></div>
+                <div class="hud-panel p-1">LUMA: <span id="bright-out" class="text-white">--</span></div>
             </div>
         </div>
 
-        <!-- 3 -->
-        <div class="hud-panel p-2 transform rotate-[0.2deg]">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[03] CRYPTO_SHA256_ENGINE</div>
-            <textarea id="hash-input" class="w-full h-10 bg-black border border-[#00f3ff]/40 p-1 text-[9px] text-white outline-none resize-none mb-1" placeholder="input string..."></textarea>
-            <button id="btn-hash" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black mb-1">EXECUTE_HASH</button>
-            <div id="hash-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] break-all">AWAITING_BUFFER...</div>
+        <!-- 03: CRYPTO SHA256 -->
+        <div class="hud-panel p-3 transform rotate-[0.1deg]">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[03] CRYPTO_SHA256_ENGINE</div>
+            <textarea id="hash-input" class="w-full h-12 bg-black border border-[#00f3ff]/40 p-1.5 text-[10px] text-white outline-none resize-none mb-2" placeholder="input payload string..."></textarea>
+            <button id="btn-hash" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black mb-2 transition-all">EXECUTE_HASH</button>
+            <div id="hash-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[10px] break-all">AWAITING_BUFFER...</div>
         </div>
 
-        <!-- 4 -->
-        <div class="hud-panel p-2">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[04] CLIENT_ENV_DIAGNOSTIC</div>
-            <div id="env-box" class="scroll-terminal text-[9px] space-y-1 text-[#00f3ff]/90">
-                <p>> Scanning client hardware vectors...</p>
+        <!-- 04: CLIENT ENV -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[04] CLIENT_ENV_DIAGNOSTIC</div>
+            <div id="env-box" class="scroll-terminal text-[10px] space-y-1 text-[#00f3ff]/90">
+                <p>> Scanning client vector parameters...</p>
             </div>
         </div>
 
-        <!-- 5 -->
-        <div class="hud-panel p-2 transform -translate-x-0.5">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[05] LATENCY_PING_TESTER</div>
-            <div id="ping-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] mb-1">Ready for round-trip execution.</div>
-            <button id="btn-ping" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">INIT_PING</button>
+        <!-- 05: LATENCY PING -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[05] LATENCY_PING_TESTER</div>
+            <div id="ping-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[10px] mb-2">Ready for round-trip execution.</div>
+            <button id="btn-ping" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black transition-all">INIT_PING</button>
         </div>
 
-        <!-- 6 -->
-        <div class="hud-panel p-2">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[06] BASE64_CODEC</div>
-            <input type="text" id="b64-input" class="w-full bg-black border border-[#00f3ff]/40 p-1 text-[9px] text-white outline-none mb-1" placeholder="payload...">
-            <div class="grid grid-cols-2 gap-1 mb-1">
-                <button id="btn-b64-enc" class="bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">ENCODE</button>
-                <button id="btn-b64-dec" class="bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">DECODE</button>
+        <!-- 06: BASE64 CODEC -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[06] BASE64_CODEC</div>
+            <input type="text" id="b64-input" class="w-full bg-black border border-[#00f3ff]/40 p-1.5 text-[10px] text-white outline-none mb-2" placeholder="string to encode/decode...">
+            <div class="grid grid-cols-2 gap-2 mb-2">
+                <button id="btn-b64-enc" class="bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black">ENCODE</button>
+                <button id="btn-b64-dec" class="bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black">DECODE</button>
             </div>
-            <div id="b64-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] break-all">OUTPUT_BUFFER...</div>
+            <div id="b64-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[10px] break-all">OUTPUT_BUFFER...</div>
         </div>
 
-        <!-- 7 -->
-        <div class="hud-panel p-2 transform rotate-[-0.2deg]">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[07] PASSWORD_GENERATOR</div>
-            <div id="pwd-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[10px] text-white flex items-center justify-center font-mono mb-1">NEXUS#2026!Sec</div>
-            <button id="btn-pwd" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">GENERATE_KEY</button>
+        <!-- 07: PASSWORD GEN -->
+        <div class="hud-panel p-3 transform rotate-[-0.1deg]">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[07] PASSWORD_GENERATOR</div>
+            <div id="pwd-out" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-2 text-xs text-white flex items-center justify-center font-mono mb-2 min-h-[50px]">NEXUS#2026!Sec</div>
+            <button id="btn-pwd" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black transition-all">GENERATE_KEY</button>
         </div>
 
-        <!-- 8 -->
-        <div class="hud-panel p-2">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold flex justify-between">
+        <!-- 08: PACKET SNIFFER -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold flex justify-between">
                 <span>[08] PACKET_SNIFFER</span><span class="text-red-400 animate-pulse">REC</span>
             </div>
-            <div id="packet-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] space-y-0.5 text-[#00f3ff]/80">
+            <div id="packet-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[10px] space-y-1 text-[#00f3ff]/80">
                 <p>> Interface eth0 active...</p>
             </div>
         </div>
 
-        <!-- 9 -->
-        <div class="hud-panel p-2">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[09] HARDWARE_TELEMETRY</div>
-            <div class="scroll-terminal space-y-2 text-[9px] flex flex-col justify-center">
+        <!-- 09: HARDWARE TELEMETRY -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[09] HARDWARE_TELEMETRY</div>
+            <div class="scroll-terminal space-y-3 text-[10px] flex flex-col justify-center">
                 <div class="flex justify-between"><span>TPU_TEMP:</span> <span id="tpu-temp" class="text-yellow-400">42.1°C</span></div>
                 <div class="flex justify-between"><span>RAM_USAGE:</span> <span class="text-white">38.4%</span></div>
                 <div class="flex justify-between"><span>BANDWIDTH:</span> <span class="text-emerald-400">4.12 GB/S</span></div>
+                <div class="flex justify-between"><span>CORE_LOAD:</span> <span class="text-white">14.2%</span></div>
             </div>
         </div>
 
-        <!-- 10 -->
-        <div class="hud-panel p-2 transform translate-x-1">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[10] GEO_IP_ROUTING</div>
-            <div id="geo-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] mb-1">> NODE: ASIA-TAIPEI-01</div>
-            <button id="btn-geo" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-0.5 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">REROUTE</button>
+        <!-- 10: GEO IP ROUTING -->
+        <div class="hud-panel p-3 transform translate-x-0.5">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[10] GEO_IP_ROUTING</div>
+            <div id="geo-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[10px] mb-2">> NODE: ASIA-TAIPEI-01</div>
+            <button id="btn-geo" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black transition-all">REROUTE</button>
         </div>
 
-        <!-- 11 -->
-        <div class="hud-panel p-2">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[11] SECURITY_AUDIT_LOGS</div>
-            <div id="log-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1 text-[9px] space-y-0.5 text-[#00f3ff]/70">
+        <!-- 11: SECURITY AUDIT LOGS -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[11] SECURITY_AUDIT_LOGS</div>
+            <div id="log-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[10px] space-y-1 text-[#00f3ff]/70">
                 <p>> Firewall defenses fully engaged.</p>
             </div>
         </div>
 
-        <!-- 12 -->
-        <div class="hud-panel p-2 transform rotate-[0.3deg]">
-            <div class="text-[9px] border-b border-[#00f3ff]/40 pb-0.5 mb-1 text-white font-bold">[12] KERNEL_CONTROLS</div>
-            <div class="scroll-terminal flex flex-col gap-1 justify-center">
-                <button id="btn-matrix" class="w-full bg-emerald-500/20 border border-emerald-400 text-emerald-400 py-1 text-[9px] font-bold hover:bg-emerald-400 hover:text-black">LAUNCH_MATRIX</button>
-                <button id="btn-fullscreen" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[9px] font-bold hover:bg-[#00f3ff] hover:text-black">TOGGLE_FULLSCREEN</button>
+        <!-- 12: KERNEL CONTROLS -->
+        <div class="hud-panel p-3 transform rotate-[0.2deg]">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[12] KERNEL_CONTROLS</div>
+            <div class="scroll-terminal flex flex-col gap-2 justify-center">
+                <button id="btn-matrix" class="w-full bg-emerald-500/20 border border-emerald-400 text-emerald-400 py-1.5 text-[10px] font-bold hover:bg-emerald-400 hover:text-black transition-all">LAUNCH_MATRIX</button>
+                <button id="btn-fullscreen" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1.5 text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black transition-all">TOGGLE_FULLSCREEN</button>
+                <button id="btn-flush" class="w-full bg-red-500/20 border border-red-400 text-red-400 py-1.5 text-[10px] font-bold hover:bg-red-400 hover:text-black transition-all">FLUSH_CACHE</button>
+            </div>
+        </div>
+
+        <!-- 13: NETWORK PACKET GENERATOR (新加功能) -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[13] PACKET_FLOOD_SIM</div>
+            <div id="flood-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[10px] mb-2">Idle. Ready for stream burst.</div>
+            <button id="btn-flood" class="w-full bg-[#00f3ff]/20 border border-[#00f3ff] text-[#00f3ff] py-1 text-[10px] font-bold hover:bg-[#00f3ff] hover:text-black transition-all">BURST_PACKETS</button>
+        </div>
+
+        <!-- 14: SYSTEM THREAT LEVEL ANALYZER (新加功能) -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[14] THREAT_MATRIX_SCANNER</div>
+            <div class="scroll-terminal text-[10px] space-y-1.5 flex flex-col justify-center">
+                <div class="flex justify-between"><span>INTRUSION_DETECTION:</span> <span class="text-emerald-400">SECURE</span></div>
+                <div class="flex justify-between"><span>ANOMALY_INDEX:</span> <span class="text-white">0.012%</span></div>
+                <div class="flex justify-between"><span>SHIELD_INTEGRITY:</span> <span class="text-emerald-400">99.9%</span></div>
+            </div>
+        </div>
+
+        <!-- 15: MEMORY ALLOCATOR DUMP (新加功能) -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[15] MEMORY_DUMP_VIEWER</div>
+            <div id="mem-dump" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[9px] font-mono text-[#00f3ff]/80">
+                0x00A1: 7F 45 4C 46 02 01 01 00<br>
+                0x00A9: 00 00 00 00 00 00 00 00<br>
+                0x00B1: 03 00 3E 00 01 00 00 00
+            </div>
+        </div>
+
+        <!-- 16: SYSTEM STACK TRACE (新加功能) -->
+        <div class="hud-panel p-3">
+            <div class="text-[10px] border-b border-[#00f3ff]/40 pb-1 mb-2 text-white font-bold">[16] KERNEL_STACK_TRACE</div>
+            <div id="stack-box" class="scroll-terminal bg-black border border-[#00f3ff]/30 p-1.5 text-[9px] font-mono text-yellow-400/90">
+                [0x7ffd5a] kernel_entry+0x14<br>
+                [0x7ffd68] sys_dispatch+0x8f<br>
+                [0x7ffdac] net_driver_poll+0x32
             </div>
         </div>
 
     </main>
 
-    <footer class="hud-panel px-2 py-0.5 flex justify-between items-center text-[9px] text-[#00f3ff]/60 z-20 border-solid">
+    <!-- 底部列 -->
+    <footer class="hud-panel px-3 py-1 flex flex-col sm:flex-row justify-between items-center text-[9px] text-[#00f3ff]/60 z-20 gap-1">
         <div>COORDINATES: 24.81° N, 120.96° E // STREAM_ACTIVE</div>
-        <div class="text-white">ALL 12 MODULES OPERATIONAL</div>
+        <div class="text-white">ALL 16 MODULES FULLY OPERATIONAL</div>
     </footer>
 
+    <!-- 運算核心腳本 -->
     <script>
         setInterval(() => {
             document.getElementById('sys-clock').innerText = new Date().toTimeString().split(' ')[0];
@@ -208,15 +255,17 @@
         });
         async function handleTerm(cmd) {
             if (cmd === 'help') {
-                termScreen.innerHTML += `<p>COMMANDS: help, clear, sysinfo, ping</p>`;
+                termScreen.innerHTML += `<p>COMMANDS: help, clear, sysinfo, ping, dump</p>`;
             } else if (cmd === 'clear') {
                 termScreen.innerHTML = '';
             } else if (cmd === 'sysinfo') {
-                termScreen.innerHTML += `<p>Nexus-OS v12.0 | CPU Threads: ${navigator.hardwareConcurrency || 4}</p>`;
+                termScreen.innerHTML += `<p>Nexus-OS v15.0 | CPU Threads: ${navigator.hardwareConcurrency || 4}</p>`;
             } else if (cmd === 'ping') {
                 termScreen.innerHTML += `<p class="text-yellow-400">Pinging 127.0.0.1...</p>`;
-                await new Promise(r => setTimeout(r, 400));
-                termScreen.innerHTML += `<p class="text-emerald-400">Reply: time=0.9ms</p>`;
+                await new Promise(r => setTimeout(r, 300));
+                termScreen.innerHTML += `<p class="text-emerald-400">Reply: time=0.4ms</p>`;
+            } else if (cmd === 'dump') {
+                termScreen.innerHTML += `<p class="text-white">Memory sectors clean. No leaks detected.</p>`;
             } else {
                 termScreen.innerHTML += `<p class="text-red-400">ERR: command not recognized</p>`;
             }
@@ -300,7 +349,7 @@
         const packetBox = document.getElementById('packet-box');
         const hexes = ["0x4F9A", "SYN_ACK", "TUNNEL_OK", "AUTH_PASS", "SEC_HANDSHAKE", "TCP_RESET"];
         setInterval(() => {
-            if(packetBox.children.length > 30) packetBox.removeChild(packetBox.firstChild);
+            if(packetBox.children.length > 25) packetBox.removeChild(packetBox.firstChild);
             const p = document.createElement('p');
             p.innerText = `> [${Math.random().toString(36).substring(2,7).toUpperCase()}]: ${hexes[Math.floor(Math.random()*hexes.length)]}`;
             packetBox.appendChild(p);
@@ -334,6 +383,19 @@
             else document.exitFullscreen();
         });
 
+        document.getElementById('btn-flush').addEventListener('click', () => {
+            alert('KERNEL CACHE FLUSHED.');
+        });
+
+        document.getElementById('btn-flood').addEventListener('click', () => {
+            const floodBox = document.getElementById('flood-box');
+            floodBox.innerHTML += `<p class="text-yellow-400">> Bursting 1024 packets...</p>`;
+            setTimeout(() => {
+                floodBox.innerHTML += `<p class="text-emerald-400">> Burst complete. Loss: 0.0%</p>`;
+                floodBox.scrollTop = floodBox.scrollHeight;
+            }, 600);
+        });
+
         document.getElementById('btn-matrix').addEventListener('click', () => {
             const wrap = document.createElement('div');
             wrap.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;background:black;z-index:9999;";
@@ -352,7 +414,7 @@
                 ctx.font = '14px monospace';
                 drops.forEach((y, i) => {
                     ctx.fillText(letters[Math.floor(Math.random()*letters.length)], i*14, y*14);
-                    if(y*14 > canvas.height && Math.random() > 0.975) drops.index = 0;
+                    if(y*14 > canvas.height && Math.random() > 0.975) drops[i] = 0;
                     drops[i]++;
                 });
             }, 30);
