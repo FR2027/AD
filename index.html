@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER-HUD // 智慧影像與文字解析終端機</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            bg: '#030712',
+                            panel: '#0b1329',
+                            cyan: '#06b6d4',
+                            cyanGlow: '#22d3ee',
+                            accent: '#3b82f6',
+                            danger: '#ef4444',
+                            warning: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 螢幕掃描線特效 */
+        .scanline {
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(6, 182, 212, 0.05) 50%,
+                rgba(6, 182, 212, 0.05)
+            );
+            background-size: 100% 4px;
+        }
+        /* 霓虹陰影 */
+        .glow-cyan {
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.25);
+        }
+        .glow-cyan-inset {
+            box-shadow: inset 0 0 15px rgba(6, 182, 212, 0.15);
+        }
+        /* 捲軸自定義 */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #06b6d4;
+            border-radius: 2px;
+        }
+        /* 雷達掃描動畫 */
+        @keyframes radarScan {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        .animate-radar {
+            animation: radarScan 2s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-cyber-bg text-cyber-cyan font-mono min-h-screen overflow-x-hidden scanline relative selection:bg-cyber-cyan selection:text-black">
+
+    <!-- 頂部導航列 / 狀態列 -->
+    <header class="border-b border-cyber-cyan/30 bg-cyber-panel/80 backdrop-blur px-6 py-3 flex flex-wrap justify-between items-center z-50 sticky top-0">
+        <div class="flex items-center space-x-3">
+            <span class="inline-block w-3 h-3 bg-cyber-cyan rounded-full animate-ping"></span>
+            <h1 class="text-lg font-bold tracking-widest text-white drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]">
+                NEXUS_HUD // <span class="text-cyber-cyan">V.4.02_RELEASE</span>
+            </h1>
+        </div>
+        <div class="flex items-center space-x-6 text-xs text-cyber-cyan/70">
+            <div>系統狀態: <span class="text-emerald-400 font-bold">● 運作中</span></div>
+            <div>連線安全級別: <span class="text-cyber-warning font-bold">加密 (SEC-9)</span></div>
+            <div id="clock" class="text-white">00:00:00</div>
+        </div>
+    </header>
+
+    <!-- 主介面網格佈局 -->
+    <main class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 max-w-[1800px] mx-auto">
+
+        <!-- 左側：系統命令與日誌面板 (Col 3) -->
+        <section class="lg:col-span-3 flex flex-col space-y-4">
+            <div class="bg-cyber-panel/90 border border-cyber-cyan/40 rounded p-4 glow-cyan-inset flex flex-col h-[300px]">
+                <div class="flex justify-between items-center border-b border-cyber-cyan/20 pb-2 mb-3 text-xs tracking-wider text-white">
+                    <span>[SYS_LOGS] 即時日誌</span>
+                    <span class="text-cyber-cyan">ACTIVE</span>
+                </div>
+                <div id="sys-logs" class="flex-1 overflow-y-auto text-[11px] space-y-1 text-cyber-cyan/80">
+                    <p>> 初始化核心模組...</p>
+                    <p>> 載入神經網路視覺辨識引擎...</p>
+                    <p>> 安全協定已建立。</p>
+                </div>
+            </div>
+
+            <!-- 終端機互動輸入 -->
+            <div class="bg-cyber-panel/90 border border-cyber-cyan/40 rounded p-4 glow-cyan-inset flex flex-col flex-1 min-h-[250px]">
+                <div class="flex justify-between items-center border-b border-cyber-cyan/20 pb-2 mb-3 text-xs tracking-wider text-white">
+                    <span>[TERMINAL] 終端命令列</span>
+                </div>
+                <div id="terminal-output" class="flex-1 overflow-y-auto text-xs space-y-1 mb-2 text-cyber-cyan">
+                    <p class="text-white">輸入指令或點擊快速按鈕 (help)</p>
+                </div>
+                <div class="flex items-center border border-cyber-cyan/50 rounded bg-cyber-bg px-2 py-1">
+                    <span class="text-cyber-cyan mr-2">></span>
+                    <input type="text" id="terminal-input" placeholder="輸入指令 (help, clear, scan...)" class="bg-transparent border-none outline-none text-xs text-white w-full">
+                </div>
+            </div>
+        </section>
+
+        <!-- 中央：影像即時分析視圖 (Col 6) -->
+        <section class="lg:col-span-6 flex flex-col space-y-4">
+            <div class="bg-cyber-panel/90 border border-cyber-cyan/40 rounded p-4 glow-cyan-inset flex flex-col flex-1">
+                <div class="flex justify-between items-center border-b border-cyber-cyan/20 pb-2 mb-3 text-xs tracking-wider text-white">
+                    <span>[VISION_ANALYZER] 影像智慧掃描與特徵鎖定</span>
+                    <span class="text-cyber-warning animate-pulse">● 待命中</span>
+                </div>
+
+                <!-- 影像互動顯示區 -->
+                <div id="drop-zone" class="relative border-2 border-dashed border-cyber-cyan/40 rounded-lg h-[400px] flex flex-col items-center justify-center overflow-hidden bg-cyber-bg/50 group cursor-pointer hover:border-cyber-cyan transition-all">
+                    <!-- 預設提示 -->
+                    <div id="upload-prompt" class="text-center p-6 z-10">
+                        <svg class="w-12 h-12 mx-auto mb-3 text-cyber-cyan/60 group-hover:text-cyber-cyan transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <p class="text-sm text-white mb-1">將圖片拖曳至此，或 <span class="text-cyber-cyan underline">點擊上傳影像</span></p>
+                        <p class="text-[10px] text-cyber-cyan/60">支援 JPG, PNG 格式 (自動執行物件特徵與邊緣解析)</p>
+                    </div>
+                    <input type="file" id="file-input" accept="image/*" class="hidden">
+
+                    <!-- 圖片預覽與雷達掃描容器 -->
+                    <div id="preview-container" class="absolute inset-0 hidden flex items-center justify-center bg-black">
+                        <img id="image-preview" class="max-h-full max-w-full object-contain filter contrast-125" alt="Preview">
+                        <!-- 雷達掃描線 -->
+                        <div id="scanner-line" class="absolute inset-x-0 h-1 bg-cyber-cyan shadow-[0_0_15px_#22d3ee] animate-radar hidden pointer-events-none"></div>
+                        <!-- 模擬動態偵測框 -->
+                        <div id="mock-bounding-box" class="absolute border border-cyber-cyan bg-cyber-cyan/10 hidden transition-all duration-500">
+                            <span class="absolute -top-5 left-0 bg-cyber-cyan text-black text-[9px] font-bold px-1">OBJ_TARGET: 99.4%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分析結果數據輸出 -->
+                <div class="mt-4 grid grid-cols-3 gap-3">
+                    <div class="bg-cyber-bg/80 border border-cyber-cyan/30 rounded p-2 text-center">
+                        <div class="text-[10px] text-cyber-cyan/60">解析色彩空間</div>
+                        <div id="stat-color" class="text-sm font-bold text-white">--</div>
+                    </div>
+                    <div class="bg-cyber-bg/80 border border-cyber-cyan/30 rounded p-2 text-center">
+                        <div class="text-[10px] text-cyber-cyan/60">預估噪點指數</div>
+                        <div id="stat-noise" class="text-sm font-bold text-white">--</div>
+                    </div>
+                    <div class="bg-cyber-bg/80 border border-cyber-cyan/30 rounded p-2 text-center">
+                        <div class="text-[10px] text-cyber-cyan/60">威脅評估等級</div>
+                        <div id="stat-threat" class="text-sm font-bold text-emerald-400">NORMAL</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右側：文字解析與資料解密面板 (Col 3) -->
+        <section class="lg:col-span-3 flex flex-col space-y-4">
+            <div class="bg-cyber-panel/90 border border-cyber-cyan/40 rounded p-4 glow-cyan-inset flex flex-col flex-1">
+                <div class="flex justify-between items-center border-b border-cyber-cyan/20 pb-2 mb-3 text-xs tracking-wider text-white">
+                    <span>[DECRYPTOR] 文字訊號解析</span>
+                    <span class="text-cyber-cyan">READY</span>
+                </div>
+                
+                <label for="text-input" class="text-[11px] text-cyber-cyan/70 mb-1">輸入欲解密或分析的文本/原始碼：</label>
+                <textarea id="text-input" rows="5" class="w-full bg-cyber-bg border border-cyber-cyan/40 rounded p-2 text-xs text-white outline-none focus:border-cyber-cyan resize-none mb-3" placeholder="在此貼上加密文字、對話記錄或程式碼片段..."></textarea>
+                
+                <button id="btn-decrypt" class="w-full bg-cyber-cyan/20 border border-cyber-cyan text-cyber-cyan py-2 rounded text-xs font-bold hover:bg-cyber-cyan hover:text-black transition-all mb-4">
+                    執行文本解構與分析
+                </button>
+
+                <div class="border-t border-cyber-cyan/20 pt-3 flex-1 flex flex-col">
+                    <span class="text-[11px] text-cyber-cyan/70 mb-2">解析結果回報：</span>
+                    <div id="text-result" class="bg-cyber-bg border border-cyber-cyan/30 rounded p-2 flex-1 text-[11px] text-cyber-cyan/90 overflow-y-auto space-y-1">
+                        <p class="text-cyber-cyan/50">等待輸入數據...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // 1. 即時時鐘
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toTimeString().split(' ')[0];
+        }, 1000);
+
+        // 2. 系統日誌自動追加
+        const logsContainer = document.getElementById('sys-logs');
+        const randomLogs = [
+            "監控節點 [Node-A4] 資料傳輸穩定。",
+            "攔截到未知來源的外部請求封包。",
+            "記憶體回收機制啟動，釋放 42MB 暫存區。",
+            "神經網格加權數值更新完畢。",
+            "防火牆狀態：高度警戒。"
+        ];
+        setInterval(() => {
+            if(logsContainer.children.length > 15) logsContainer.removeChild(logsContainer.firstChild);
+            const p = document.createElement('p');
+            p.innerText = `> [${new Date().toTimeString().split(' ')[0]}] ${randomLogs[Math.floor(Math.random() * randomLogs.length)]}`;
+            logsContainer.appendChild(p);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }, 4000);
+
+        // 3. 終端機命令處理
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalOutput = document.getElementById('terminal-output');
+
+        terminalInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const cmd = terminalInput.value.trim();
+                if (!cmd) return;
+                
+                const userP = document.createElement('p');
+                userP.innerHTML = `<span class="text-white">> ${cmd}</span>`;
+                terminalOutput.appendChild(userP);
+
+                handleCommand(cmd.toLowerCase());
+                terminalInput.value = '';
+                terminalOutput.scrollTop = terminalOutput.scrollHeight;
+            }
+        });
+
+        function handleCommand(cmd) {
+            const resP = document.createElement('p');
+            resP.className = "text-cyber-cyan/80";
+            if (cmd === 'help') {
+                resP.innerHTML = "可用指令: <br>- <b>clear</b>: 清除畫面的終端機紀錄<br>- <b>status</b>: 檢查全系統硬體運作指標<br>- <b>scan</b>: 強制啟動全局漏洞掃描";
+            } else if (cmd === 'clear') {
+                terminalOutput.innerHTML = '';
+                return;
+            } else if (cmd === 'status') {
+                resP.innerText = "CPU 負載: 14.2% | 記憶體使用率: 4.8GB / 16GB | 網路頻寬: 1.2 GB/s";
+            } else if (cmd === 'scan') {
+                resP.innerText = "掃描完成：未發現明顯惡意外掛或入侵痕跡。安全係數 98%。";
+            } else {
+                resP.innerText = `未知指令: "${cmd}"。請輸入 help 取得可用清單。`;
+            }
+            terminalOutput.appendChild(resP);
+        }
+
+        // 4. 影像上傳與即時模擬分析功能
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const uploadPrompt = document.getElementById('upload-prompt');
+        const previewContainer = document.getElementById('preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const scannerLine = document.getElementById('scanner-line');
+        const mockBoundingBox = document.getElementById('mock-bounding-box');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-cyber-cyanGlow', 'bg-cyber-cyan/5');
+        });
+
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-cyber-cyanGlow', 'bg-cyber-cyan/5');
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-cyber-cyanGlow', 'bg-cyber-cyan/5');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                processImage(e.dataTransfer.files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                processImage(e.target.files[0]);
+            }
+        });
+
+        function processImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                uploadPrompt.classList.add('hidden');
+                previewContainer.classList.remove('hidden');
+                scannerLine.classList.remove('hidden');
+                mockBoundingBox.classList.add('hidden');
+
+                // 模擬分析過程：2秒後顯示數據與目標框
+                setTimeout(() => {
+                    scannerLine.classList.add('hidden');
+                    // 隨機生成模擬框位置
+                    mockBoundingBox.style.top = `${Math.floor(Math.random() * 40) + 20}%`;
+                    mockBoundingBox.style.left = `${Math.floor(Math.random() * 40) + 20}%`;
+                    mockBoundingBox.style.width = `${Math.floor(Math.random() * 30) + 30}%`;
+                    mockBoundingBox.style.height = `${Math.floor(Math.random() * 30) + 30}%`;
+                    mockBoundingBox.classList.remove('hidden');
+
+                    // 更新下方數值
+                    document.getElementById('stat-color').innerText = "RGBA-CYAN_PRESET";
+                    document.getElementById('stat-noise').innerText = (Math.random() * 0.05).toFixed(4);
+                    document.getElementById('stat-threat').innerText = "CLEAN";
+                    document.getElementById('stat-threat').className = "text-sm font-bold text-emerald-400";
+                }, 2000);
+            }
+            reader.readAsDataURL(file);
+        }
+
+        // 5. 文字解析功能
+        const btnDecrypt = document.getElementById('btn-decrypt');
+        const textInput = document.getElementById('text-input');
+        const textResult = document.getElementById('text-result');
+
+        btnDecrypt.addEventListener('click', () => {
+            const val = textInput.value.trim();
+            if (!val) {
+                textResult.innerHTML = `<p class="text-cyber-danger">> 錯誤：未輸入任何文本內容。</p>`;
+                return;
+            }
+
+            textResult.innerHTML = `<p class="text-cyber-warning">> 正在進行特徵萃取與語意解析...</p>`;
+
+            setTimeout(() => {
+                const charCount = val.length;
+                const wordCount = val.split(/\s+/).length;
+                const pseudoHash = Math.random().toString(36).substring(2, 10).toUpperCase();
+
+                textResult.innerHTML = `
+                    <p class="text-white font-bold">> 解析成功 (HASH: #${pseudoHash})</p>
+                    <p>- 總字元數: ${charCount}</p>
+                    <p>- 單詞/詞條數: ${wordCount}</p>
+                    <p>- 語意傾向: <span class="text-emerald-400">中立 / 無明顯威脅</span></p>
+                    <p>- 識別碼雜湊校驗: MATCH</p>
+                `;
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
